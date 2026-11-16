@@ -57,7 +57,7 @@ public class Main {
                     running = false;
                     break;
                 default:
-                    System.out.println("[Error] Invalid option. Please enter a number between 1 and 9.");
+                    System.out.println("[ERROR] Invalid option. Please enter a number between 1 and 9.");
             }
             System.out.println("------------------------------------------------------------------------\n");
         }
@@ -67,32 +67,36 @@ public class Main {
 
     private static void printBanner() {
         System.out.println("========================================================================");
-        System.out.println("                 JAVA NATIONAL BANK TRANSACTION SIMULATOR               ");
-        System.out.println("                 College Project Evaluation Console App                 ");
+        System.out.println("                        JAVA NATIONAL BANK                              ");
+        System.out.println("                  Banking Transaction Simulator                         ");
+        System.out.println("  Team: Resham Singh | Sheikh Aminul Sabeer | Daksh Perswal | Ramandeep ");
         System.out.println("========================================================================");
     }
 
     private static void printMenu() {
-        System.out.println("\n--- MAIN MENU ---");
-        System.out.println("1. Create Account");
-        System.out.println("2. Deposit Money");
-        System.out.println("3. Withdraw Money");
-        System.out.println("4. Transfer Money");
-        System.out.println("5. View All Account Balances");
-        System.out.println("6. Print Account Statement");
-        System.out.println("7. Run Multithreading Demo");
-        System.out.println("8. Race condition demo (unsafe vs safe)");
-        System.out.println("9. Exit");
+        System.out.println("\n+-------------------------------------------------+");
+        System.out.println("|                   MAIN MENU                     |");
+        System.out.println("+-------------------------------------------------+");
+        System.out.println("| 1. Create Account                               |");
+        System.out.println("| 2. Deposit Money                                |");
+        System.out.println("| 3. Withdraw Money                               |");
+        System.out.println("| 4. Transfer Money                               |");
+        System.out.println("| 5. View All Account Balances                    |");
+        System.out.println("| 6. Print Account Statement                      |");
+        System.out.println("| 7. Run Multithreading Demo                      |");
+        System.out.println("| 8. Race condition demo (unsafe vs safe)         |");
+        System.out.println("| 9. Exit                                         |");
+        System.out.println("+-------------------------------------------------+");
         System.out.print("Enter your choice (1-9): ");
     }
 
     private static void handleCreateAccount() {
-        System.out.println("\n[Create Account]");
+        System.out.println("\n--- CREATE ACCOUNT ---");
         System.out.print("Enter account holder name: ");
         String holderName = scanner.nextLine().trim();
 
         if (holderName.isEmpty()) {
-            System.out.println("[Error] Holder name cannot be empty.");
+            System.out.println("[ERROR] Holder name cannot be empty.");
             return;
         }
 
@@ -103,24 +107,25 @@ public class Main {
 
         try {
             Account account = bank.createAccount(holderName, openingBalance);
-            System.out.println("[Success] Account created successfully!");
+            System.out.println("[OK] Account created successfully!");
             System.out.println("Account Number : " + account.getAccountNumber());
             System.out.println("Holder Name    : " + account.getHolderName());
-            System.out.println("Opening Balance: Rs. " + String.format("%.2f", account.getBalance()));
+            System.out.println(String.format("Opening Balance: Rs. %,.2f", account.getBalance()));
         } catch (InvalidAmountException e) {
-            System.out.println("[Error] " + e.getMessage());
+            System.out.println("[ERROR] " + e.getMessage());
         }
     }
 
     private static void handleDeposit() {
-        System.out.println("\n[Deposit Money]");
+        System.out.println("\n--- DEPOSIT ---");
         System.out.print("Enter account number: ");
         String accNo = scanner.nextLine().trim();
 
         try {
             Account account = bank.getAccount(accNo);
             double balanceBefore = account.getBalance();
-            System.out.println("Holder Name: " + account.getHolderName() + " | Current Balance: Rs. " + String.format("%.2f", balanceBefore));
+            System.out.println("Holder Name   : " + account.getHolderName());
+            System.out.println(String.format("Balance BEFORE: Rs. %,.2f", balanceBefore));
 
             double amount = readPositiveDouble("Enter amount to deposit (Rs.): ");
             if (amount <= 0) return;
@@ -128,25 +133,24 @@ public class Main {
             bank.deposit(accNo, amount);
             double balanceAfter = account.getBalance();
 
-            System.out.println("[Success] Deposit completed successfully.");
-            System.out.println("Balance Before: Rs. " + String.format("%.2f", balanceBefore));
-            System.out.println("Deposit Amount: Rs. " + String.format("%.2f", amount));
-            System.out.println("Balance After : Rs. " + String.format("%.2f", balanceAfter));
+            System.out.println("[OK] Deposit completed successfully.");
+            System.out.println(String.format("Balance AFTER : Rs. %,.2f", balanceAfter));
 
         } catch (AccountNotFoundException | InvalidAmountException e) {
-            System.out.println("[Error] " + e.getMessage());
+            System.out.println("[ERROR] " + e.getMessage());
         }
     }
 
     private static void handleWithdraw() {
-        System.out.println("\n[Withdraw Money]");
+        System.out.println("\n--- WITHDRAW ---");
         System.out.print("Enter account number: ");
         String accNo = scanner.nextLine().trim();
 
         try {
             Account account = bank.getAccount(accNo);
             double balanceBefore = account.getBalance();
-            System.out.println("Holder Name: " + account.getHolderName() + " | Current Balance: Rs. " + String.format("%.2f", balanceBefore));
+            System.out.println("Holder Name   : " + account.getHolderName());
+            System.out.println(String.format("Balance BEFORE: Rs. %,.2f", balanceBefore));
 
             double amount = readPositiveDouble("Enter amount to withdraw (Rs.): ");
             if (amount <= 0) return;
@@ -154,18 +158,16 @@ public class Main {
             bank.withdraw(accNo, amount);
             double balanceAfter = account.getBalance();
 
-            System.out.println("[Success] Withdrawal completed successfully.");
-            System.out.println("Balance Before: Rs. " + String.format("%.2f", balanceBefore));
-            System.out.println("Withdrawal Amt: Rs. " + String.format("%.2f", amount));
-            System.out.println("Balance After : Rs. " + String.format("%.2f", balanceAfter));
+            System.out.println("[OK] Withdrawal completed successfully.");
+            System.out.println(String.format("Balance AFTER : Rs. %,.2f", balanceAfter));
 
         } catch (AccountNotFoundException | InvalidAmountException | InsufficientFundsException e) {
-            System.out.println("[Error] " + e.getMessage());
+            System.out.println("[ERROR] " + e.getMessage());
         }
     }
 
     private static void handleTransfer() {
-        System.out.println("\n[Transfer Money]");
+        System.out.println("\n--- TRANSFER ---");
         System.out.print("Enter source account number: ");
         String fromAccNo = scanner.nextLine().trim();
 
@@ -179,8 +181,8 @@ public class Main {
             double fromBefore = fromAccount.getBalance();
             double toBefore = toAccount.getBalance();
 
-            System.out.println("Source Account (" + fromAccNo + ") Balance: Rs. " + String.format("%.2f", fromBefore));
-            System.out.println("Destination Account (" + toAccNo + ") Balance: Rs. " + String.format("%.2f", toBefore));
+            System.out.println(String.format("Source (%s) Balance BEFORE     : Rs. %,.2f", fromAccNo, fromBefore));
+            System.out.println(String.format("Destination (%s) Balance BEFORE: Rs. %,.2f", toAccNo, toBefore));
 
             double amount = readPositiveDouble("Enter amount to transfer (Rs.): ");
             if (amount <= 0) return;
@@ -190,17 +192,17 @@ public class Main {
             double fromAfter = fromAccount.getBalance();
             double toAfter = toAccount.getBalance();
 
-            System.out.println("[Success] Transfer completed successfully.");
-            System.out.println("Source Account (" + fromAccNo + ")     - Before: Rs. " + String.format("%.2f", fromBefore) + " | After: Rs. " + String.format("%.2f", fromAfter));
-            System.out.println("Destination Account (" + toAccNo + ") - Before: Rs. " + String.format("%.2f", toBefore) + " | After: Rs. " + String.format("%.2f", toAfter));
+            System.out.println("[OK] Transfer completed successfully.");
+            System.out.println(String.format("Source (%s) Balance AFTER      : Rs. %,.2f", fromAccNo, fromAfter));
+            System.out.println(String.format("Destination (%s) Balance AFTER : Rs. %,.2f", toAccNo, toAfter));
 
         } catch (AccountNotFoundException | InvalidAmountException | InsufficientFundsException e) {
-            System.out.println("[Error] " + e.getMessage());
+            System.out.println("[ERROR] " + e.getMessage());
         }
     }
 
     private static void handleViewAllAccounts() {
-        System.out.println("\n[All Account Balances]");
+        System.out.println("\n--- ALL ACCOUNT BALANCES ---");
         List<Account> accounts = bank.getAllAccounts();
 
         if (accounts.isEmpty()) {
@@ -209,21 +211,21 @@ public class Main {
         }
 
         System.out.println("------------------------------------------------------------------------");
-        System.out.printf("%-15s | %-25s | %-15s%n", "Account No.", "Holder Name", "Balance (Rs.)");
+        System.out.printf("%-15s | %-25s | %-20s%n", "Account No.", "Holder Name", "Balance (Rs.)");
         System.out.println("------------------------------------------------------------------------");
 
         for (Account acc : accounts) {
-            System.out.printf("%-15s | %-25s | Rs. %11.2f%n",
+            System.out.printf("%-15s | %-25s | Rs. %,15.2f%n",
                     acc.getAccountNumber(),
                     truncate(acc.getHolderName(), 25),
                     acc.getBalance());
         }
         System.out.println("------------------------------------------------------------------------");
-        System.out.printf("Total Money in Bank: Rs. %,11.2f | Total Accounts: %d%n", bank.getTotalMoney(), accounts.size());
+        System.out.printf("Total Money: Rs. %,.2f | Total Accounts: %d%n", bank.getTotalMoney(), accounts.size());
     }
 
     private static void handleAccountStatement() {
-        System.out.println("\n[Print Account Statement]");
+        System.out.println("\n--- ACCOUNT STATEMENT ---");
         System.out.print("Enter account number: ");
         String accNo = scanner.nextLine().trim();
 
@@ -232,7 +234,7 @@ public class Main {
             String statement = StatementGenerator.generate(account);
             System.out.println(statement);
         } catch (AccountNotFoundException e) {
-            System.out.println("[Error] " + e.getMessage());
+            System.out.println("[ERROR] " + e.getMessage());
         }
     }
 
@@ -243,12 +245,12 @@ public class Main {
             try {
                 double value = Double.parseDouble(input);
                 if (value < 0) {
-                    System.out.println("[Error] Value cannot be negative. Please try again.");
+                    System.out.println("[ERROR] Value cannot be negative. Please try again.");
                     continue;
                 }
                 return value;
             } catch (NumberFormatException e) {
-                System.out.println("[Error] Invalid number format ('" + input + "'). Please enter a valid numeric value.");
+                System.out.println("[ERROR] Invalid number format ('" + input + "'). Please enter a valid numeric value.");
             }
         }
     }

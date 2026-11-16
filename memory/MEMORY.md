@@ -4,3 +4,4 @@
 - [Phase 3 Util and Main](phase-3-util-and-main.md) — created utility and main entry point with menu-driven UI
 - [Phase 4 Concurrency Demo](phase-4-concurrency-demo.md) — created service/ConcurrencyDemo.java and verified consistency
 - [Phase 4b Race Condition Demo](phase-4b-race-condition-demo.md) — created service/RaceConditionDemo.java to demonstrate thread safety
+- [Phase 5a Console Output Polish](phase-5a-console-output-polish.md) — polished output formatting without changing logic

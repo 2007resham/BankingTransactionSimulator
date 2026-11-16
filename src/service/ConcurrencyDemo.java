@@ -22,7 +22,6 @@ import model.TransactionType;
 public class ConcurrencyDemo {
 
     public void run() {
-        // Create an isolated Bank instance so demo tasks do not affect user-created accounts
         Bank bank = new Bank();
         List<Account> accounts = new ArrayList<>();
 
@@ -36,12 +35,11 @@ public class ConcurrencyDemo {
         }
 
         double startingTotal = bank.getTotalMoney();
-        printTable("BEFORE", accounts, startingTotal);
+        printTable("--- BEFORE ---", accounts, startingTotal);
 
-        // WHY: Fixed thread pool (8 threads) simulates concurrent multi-user activity efficiently without creating 200 individual threads.
+        System.out.println("\n--- DURING: Running 200 Concurrent Tasks ---");
         ExecutorService executor = Executors.newFixedThreadPool(8);
 
-        // WHY: AtomicLong is used because counters are updated concurrently by multiple worker threads.
         AtomicLong totalDeposited = new AtomicLong(0);
         AtomicLong totalWithdrawn = new AtomicLong(0);
         AtomicInteger successfulTasks = new AtomicInteger(0);
@@ -52,20 +50,17 @@ public class ConcurrencyDemo {
                 int op = ThreadLocalRandom.current().nextInt(3);
                 int acc1Idx = ThreadLocalRandom.current().nextInt(4);
                 Account acc1 = accounts.get(acc1Idx);
-                // Use whole-rupee amounts to prevent floating point precision errors during verification
                 int amount = ThreadLocalRandom.current().nextInt(100, 2001);
 
                 try {
                     switch (op) {
                         case 0: // Deposit
                             bank.deposit(acc1.getAccountNumber(), amount);
-                            // Add to totalDeposited ONLY after bank call succeeds
                             totalDeposited.addAndGet(amount);
-                            System.out.println(Thread.currentThread().getName() + " | DEPOSIT | Rs. " + amount + " | Acc: " + acc1.getAccountNumber() + " | OK");
+                            System.out.println(Thread.currentThread().getName() + " | DEPOSIT  | Rs. " + amount + " | Acc: " + acc1.getAccountNumber() + " | OK");
                             break;
                         case 1: // Withdraw
                             bank.withdraw(acc1.getAccountNumber(), amount);
-                            // Add to totalWithdrawn ONLY after bank call succeeds
                             totalWithdrawn.addAndGet(amount);
                             System.out.println(Thread.currentThread().getName() + " | WITHDRAW | Rs. " + amount + " | Acc: " + acc1.getAccountNumber() + " | OK");
                             break;
@@ -79,8 +74,6 @@ public class ConcurrencyDemo {
                     }
                     successfulTasks.incrementAndGet();
                 } catch (InsufficientFundsException e) {
-                    // WHY: Failed withdrawals/transfers due to insufficient funds are expected conditions, not bugs.
-                    // Money was NOT modified, so totalWithdrawn/totalDeposited should not be updated.
                     failedTasks.incrementAndGet();
                     System.out.println(Thread.currentThread().getName() + " | FAILED (Insufficient Funds)");
                 } catch (Exception e) {
@@ -89,8 +82,6 @@ public class ConcurrencyDemo {
             });
         }
 
-        // WHY: shutdown() stops accepting new tasks, awaitTermination waits until all 200 tasks finish
-        // so that the AFTER table and consistency checks calculate the final stable balances.
         executor.shutdown();
         try {
             if (!executor.awaitTermination(1, TimeUnit.MINUTES)) {
@@ -101,16 +92,20 @@ public class ConcurrencyDemo {
         }
 
         double endingTotal = bank.getTotalMoney();
-        printTable("AFTER", accounts, endingTotal);
+        printTable("--- AFTER ---", accounts, endingTotal);
 
-        System.out.println("\n--- CONSISTENCY CHECKS ---");
+        System.out.println("\n--- CONSISTENCY CHECK ---");
         double expectedTotal = startingTotal + totalDeposited.get() - totalWithdrawn.get();
-        System.out.println("Starting Total: Rs. " + startingTotal);
-        System.out.println("Total Deposits: Rs. " + totalDeposited.get());
-        System.out.println("Total Withdraws: Rs. " + totalWithdrawn.get());
-        System.out.println("Expected Total: Rs. " + expectedTotal);
-        System.out.println("Actual Total  : Rs. " + endingTotal);
-        System.out.println("CONSISTENCY CHECK 1: " + (Math.abs(expectedTotal - endingTotal) < 0.01 ? "PASSED" : "FAILED"));
+        System.out.println(String.format("Starting Total : Rs. %,.2f", startingTotal));
+        System.out.println(String.format("Total Deposits : Rs. %,d", totalDeposited.get()));
+        System.out.println(String.format("Total Withdraws: Rs. %,d", totalWithdrawn.get()));
+        System.out.println(String.format("Expected Total : Rs. %,.2f", expectedTotal));
+        System.out.println(String.format("Actual Total   : Rs. %,.2f", endingTotal));
+
+        boolean check1 = Math.abs(expectedTotal - endingTotal) < 0.01;
+        System.out.println("================================");
+        System.out.println("CONSISTENCY CHECK 1: " + (check1 ? "PASSED" : "FAILED"));
+        System.out.println("================================");
 
         boolean allAccountsPassed = true;
         for (Account acc : accounts) {
@@ -124,19 +119,24 @@ public class ConcurrencyDemo {
             }
             boolean passed = Math.abs(sumHistory - acc.getBalance()) < 0.01;
             if (!passed) allAccountsPassed = false;
-            System.out.println("Account " + acc.getAccountNumber() + ": " + (passed ? "PASSED" : "FAILED") +
-                               " | Txns: " + acc.getHistory().size());
+            System.out.println(String.format("Account %s: %s | Txns: %d", acc.getAccountNumber(), (passed ? "PASSED" : "FAILED"), acc.getHistory().size()));
         }
+        System.out.println("================================");
         System.out.println("CONSISTENCY CHECK 2: " + (allAccountsPassed ? "PASSED" : "FAILED"));
-        System.out.println("Successful Tasks: " + successfulTasks.get() + " | Failed Tasks: " + failedTasks.get());
+        System.out.println("================================");
+        System.out.println("Summary: Successful Tasks: " + successfulTasks.get() + " | Failed Tasks: " + failedTasks.get());
     }
 
-    private void printTable(String stage, List<Account> accounts, double total) {
-        System.out.println("\n--- " + stage + " TABLE ---");
-        System.out.printf("%-15s | %-15s | %-15s%n", "Account No.", "Holder", "Balance");
+    private void printTable(String title, List<Account> accounts, double total) {
+        System.out.println("\n" + title);
+        System.out.println("------------------------------------------------------------------------");
+        System.out.printf("%-15s | %-15s | %-20s%n", "Account No.", "Holder", "Balance");
+        System.out.println("------------------------------------------------------------------------");
         for (Account a : accounts) {
-            System.out.printf("%-15s | %-15s | Rs. %.2f%n", a.getAccountNumber(), a.getHolderName(), a.getBalance());
+            System.out.printf("%-15s | %-15s | Rs. %,15.2f%n", a.getAccountNumber(), a.getHolderName(), a.getBalance());
         }
-        System.out.println("Total Bank Balance: Rs. " + total);
+        System.out.println("------------------------------------------------------------------------");
+        System.out.println(String.format("Total Bank Balance: Rs. %,.2f", total));
+        System.out.println("------------------------------------------------------------------------");
     }
 }

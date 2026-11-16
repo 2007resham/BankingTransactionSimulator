@@ -39,10 +39,14 @@ public class RaceConditionDemo {
     }
 
     public void run() {
-        System.out.println("\n--- SCENARIO A: Lost Updates on One Account ---");
+        System.out.println("\n========================================================================");
+        System.out.println("                SCENARIO A: LOST UPDATES ON ONE ACCOUNT                 ");
+        System.out.println("========================================================================");
         runScenarioA();
 
-        System.out.println("\n--- SCENARIO B: Transfers Between Two Accounts ---");
+        System.out.println("\n========================================================================");
+        System.out.println("               SCENARIO B: TRANSFERS BETWEEN TWO ACCOUNTS               ");
+        System.out.println("========================================================================");
         runScenarioB();
 
         System.out.println("\n--- SUMMARY ---");
@@ -56,16 +60,19 @@ public class RaceConditionDemo {
         int increments = 50000;
         long expected = (long) threads * increments;
 
-        // UNSAFE
+        System.out.println("\n--- UNSAFE EXECUTION (No Locks) ---");
         UnsafeAccount unsafeAcc = new UnsafeAccount("U1", 0);
         executeTasks(threads, () -> {
             for (int i = 0; i < increments; i++) unsafeAcc.deposit(1);
         });
-        System.out.println("UNSAFE (One Acc): Expected=" + expected + ", Actual=" + unsafeAcc.getBalance() +
-                           ", Lost=" + (expected - unsafeAcc.getBalance()) +
-                           " -> " + (expected == unsafeAcc.getBalance() ? "PASSED" : "FAILED (lost updates)"));
+        System.out.println(String.format("Expected Balance: Rs. %,d", expected));
+        System.out.println(String.format("Actual Balance  : Rs. %,d", unsafeAcc.getBalance()));
+        System.out.println(String.format("Rupees Lost     : Rs. %,d", (expected - unsafeAcc.getBalance())));
+        System.out.println("================================");
+        System.out.println("UNSAFE RESULT: " + (expected == unsafeAcc.getBalance() ? "PASSED" : "FAILED (lost updates)"));
+        System.out.println("================================");
 
-        // SAFE
+        System.out.println("\n--- SAFE EXECUTION (With Locks) ---");
         Bank bank = new Bank();
         Account safeAcc = null;
         try {
@@ -77,16 +84,20 @@ public class RaceConditionDemo {
                 try { bank.deposit(finalSafeAcc.getAccountNumber(), 1); } catch (Exception e) {}
             }
         });
-        System.out.println("SAFE (One Acc): Expected=" + expected + ", Actual=" + (long)safeAcc.getBalance() +
-                           " -> " + (expected == (long)safeAcc.getBalance() ? "PASSED" : "FAILED"));
+        System.out.println(String.format("Expected Balance: Rs. %,d", expected));
+        System.out.println(String.format("Actual Balance  : Rs. %,d", (long)safeAcc.getBalance()));
+        System.out.println("================================");
+        System.out.println("SAFE RESULT: " + (expected == (long)safeAcc.getBalance() ? "PASSED" : "FAILED"));
+        System.out.println("================================");
     }
 
     private void runScenarioB() {
         int threads = 8;
         int transfers = 20000;
         long initial = 100000;
+        long expectedTotal = initial * 2;
 
-        // UNSAFE
+        System.out.println("\n--- UNSAFE EXECUTION (No Locks) ---");
         UnsafeAccount unsafeA = new UnsafeAccount("UA", initial);
         UnsafeAccount unsafeB = new UnsafeAccount("UB", initial);
         executeTasks(threads, () -> {
@@ -96,10 +107,13 @@ public class RaceConditionDemo {
             }
         });
         long actual = unsafeA.getBalance() + unsafeB.getBalance();
-        System.out.println("UNSAFE (Transfer): Expected Total=" + (initial * 2) + ", Actual Total=" + actual +
-                           " -> " + ((initial * 2) == actual ? "PASSED" : "FAILED"));
+        System.out.println(String.format("Expected Total: Rs. %,d", expectedTotal));
+        System.out.println(String.format("Actual Total  : Rs. %,d", actual));
+        System.out.println("================================");
+        System.out.println("UNSAFE RESULT: " + (expectedTotal == actual ? "PASSED" : "FAILED"));
+        System.out.println("================================");
 
-        // SAFE
+        System.out.println("\n--- SAFE EXECUTION (With Locks) ---");
         Bank bank = new Bank();
         Account safeA = null;
         Account safeB = null;
@@ -115,8 +129,11 @@ public class RaceConditionDemo {
             }
         });
         long actualSafe = (long)safeA.getBalance() + (long)safeB.getBalance();
-        System.out.println("SAFE (Transfer): Expected Total=" + (initial * 2) + ", Actual Total=" + actualSafe +
-                           " -> " + ((initial * 2) == actualSafe ? "PASSED" : "FAILED"));
+        System.out.println(String.format("Expected Total: Rs. %,d", expectedTotal));
+        System.out.println(String.format("Actual Total  : Rs. %,d", actualSafe));
+        System.out.println("================================");
+        System.out.println("SAFE RESULT: " + (expectedTotal == actualSafe ? "PASSED" : "FAILED"));
+        System.out.println("================================");
     }
 
     private void executeTasks(int threadCount, Runnable task) {

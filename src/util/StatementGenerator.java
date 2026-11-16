@@ -29,7 +29,7 @@ public class StatementGenerator {
         sb.append("------------------------------------------------------------------------\n");
         sb.append(String.format("Opening Balance: Rs. %,10.2f%n", account.getOpeningBalance()));
         sb.append("------------------------------------------------------------------------\n");
-        sb.append(String.format("%-6s | %-19s | %-13s | %-22s | %-12s | %-12s%n",
+        sb.append(String.format("%-6s | %-19s | %-13s | %-20s | %-12s | %-12s%n",
                 "ID", "Date & Time", "Type", "Description", "Amount", "Balance After"));
         sb.append("------------------------------------------------------------------------\n");
 
@@ -39,11 +39,11 @@ public class StatementGenerator {
         } else {
             for (Transaction tx : history) {
                 String timeStr = tx.getTimestamp().format(DATE_FORMATTER);
-                sb.append(String.format("%-6d | %-19s | %-13s | %-22s | Rs. %8.2f | Rs. %8.2f%n",
+                sb.append(String.format("%-6d | %-19s | %-13s | %-20s | Rs. %8.2f | Rs. %8.2f%n",
                         tx.getId(),
                         timeStr,
                         tx.getType(),
-                        truncate(tx.getDescription(), 22),
+                        truncate(tx.getDescription(), 20),
                         tx.getAmount(),
                         tx.getBalanceAfter()
                 ));
