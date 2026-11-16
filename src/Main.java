@@ -7,6 +7,7 @@ import exception.InvalidAmountException;
 import model.Account;
 import service.Bank;
 import service.ConcurrencyDemo;
+import service.RaceConditionDemo;
 import util.StatementGenerator;
 
 /**
@@ -49,11 +50,14 @@ public class Main {
                     new ConcurrencyDemo().run();
                     break;
                 case "8":
+                    new RaceConditionDemo().run();
+                    break;
+                case "9":
                     System.out.println("Thank you for using Java National Bank Simulator. Goodbye!");
                     running = false;
                     break;
                 default:
-                    System.out.println("[Error] Invalid option. Please enter a number between 1 and 8.");
+                    System.out.println("[Error] Invalid option. Please enter a number between 1 and 9.");
             }
             System.out.println("------------------------------------------------------------------------\n");
         }
@@ -77,8 +81,9 @@ public class Main {
         System.out.println("5. View All Account Balances");
         System.out.println("6. Print Account Statement");
         System.out.println("7. Run Multithreading Demo");
-        System.out.println("8. Exit");
-        System.out.print("Enter your choice (1-8): ");
+        System.out.println("8. Race condition demo (unsafe vs safe)");
+        System.out.println("9. Exit");
+        System.out.print("Enter your choice (1-9): ");
     }
 
     private static void handleCreateAccount() {
