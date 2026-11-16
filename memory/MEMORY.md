@@ -2,3 +2,4 @@
 - [Phase 1 Models and Exceptions](phase-1-models-and-exceptions.md) — created models and exceptions under src/
 - [Phase 2 Bank Service](phase-2-bank-service.md) — created service/Bank.java with deadlock prevention transfer logic
 - [Phase 3 Util and Main](phase-3-util-and-main.md) — created utility and main entry point with menu-driven UI
+- [Phase 4 Concurrency Demo](phase-4-concurrency-demo.md) — created service/ConcurrencyDemo.java and verified consistency

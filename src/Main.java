@@ -6,6 +6,7 @@ import exception.InsufficientFundsException;
 import exception.InvalidAmountException;
 import model.Account;
 import service.Bank;
+import service.ConcurrencyDemo;
 import util.StatementGenerator;
 
 /**
@@ -45,7 +46,7 @@ public class Main {
                     handleAccountStatement();
                     break;
                 case "7":
-                    handleConcurrencyDemo();
+                    new ConcurrencyDemo().run();
                     break;
                 case "8":
                     System.out.println("Thank you for using Java National Bank Simulator. Goodbye!");
@@ -75,7 +76,7 @@ public class Main {
         System.out.println("4. Transfer Money");
         System.out.println("5. View All Account Balances");
         System.out.println("6. Print Account Statement");
-        System.out.println("7. Run Multithreading Demo (Phase 4 Placeholder)");
+        System.out.println("7. Run Multithreading Demo");
         System.out.println("8. Exit");
         System.out.print("Enter your choice (1-8): ");
     }
@@ -230,14 +231,6 @@ public class Main {
         }
     }
 
-    private static void handleConcurrencyDemo() {
-        System.out.println("\n[Multithreading Demo]");
-        System.out.println("Coming in Phase 4");
-    }
-
-    /**
-     * Reads a number as a string first and parses it inside try/catch to prevent crashes on bad input.
-     */
     private static double readPositiveDouble(String prompt) {
         while (true) {
             System.out.print(prompt);
