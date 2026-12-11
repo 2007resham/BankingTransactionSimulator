@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Java National Bank - Banking Transaction Simulator</title>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+    <header class="bank-header">
+        <div class="container header-inner">
+            <div class="brand-block">
+                <div class="brand-emblem" aria-hidden="true">JNB</div>
+                <div>
+                    <div class="brand-kicker">JAVA NATIONAL BANK</div>
+                    <h1 class="brand-title">Banking Transaction Simulator</h1>
+                    <p class="brand-team">Team: Resham Singh | Sheikh Aminul Sabeer | Daksh Perswal | Ramandeep Singh Bhatia</p>
+                </div>
+            </div>
+            <div class="header-status">
+                <div id="connectionBadge" class="status-pill status-checking">
+                    <span class="status-dot"></span>
+                    <span id="connectionText">Connecting to Java Backend...</span>
+                </div>
+                <div class="tech-badges">
+                    <span class="tech-pill">Java 17</span>
+                    <span class="tech-pill">ConcurrentHashMap</span>
+                    <span class="tech-pill">ReentrantLock</span>
+                    <span class="tech-pill">ExecutorService</span>
+                </div>
+            </div>
+        </div>
+
+        <nav class="main-nav" aria-label="Simulator sections">
+            <div class="container nav-inner">
+                <button type="button" class="nav-tab active" data-tab="desk">1-5. Banking Desk</button>
+                <button type="button" class="nav-tab" data-tab="statement">6. Account Statement</button>
+                <button type="button" class="nav-tab" data-tab="concurrency">7. Multithreading Demo</button>
+                <button type="button" class="nav-tab" data-tab="race">8. Race Condition Demo</button>
+                <button type="button" class="nav-tab" data-tab="concepts">Java Concepts &amp; Viva Map</button>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container page-main">
+        <!-- Offline warning banner shown only if page is opened without WebServer running -->
+        <div id="backendWarning" class="alert-banner alert-error hidden" role="alert">
+            <strong>Java Backend Not Reachable:</strong> Start the Java server from the project root using
+            <code>run-web.bat</code> or <code>java -cp out WebServer</code>, then open
+            <code>http://localhost:8080</code>.
+        </div>
+
+        <!-- KPI Strip -->
+        <section class="kpi-strip" aria-label="Bank overview metrics">
+            <div class="kpi-card">
+                <div class="kpi-label">Total Bank Money (<code>Bank.getTotalMoney()</code>)</div>
+                <div id="kpiTotalMoney" class="kpi-value mono">Rs. 0.00</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Active Accounts (<code>ConcurrentHashMap</code>)</div>
+                <div id="kpiTotalAccounts" class="kpi-value mono">0</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Last Operation Result</div>
+                <div id="kpiLastResult" class="kpi-status">Ready</div>
+            </div>
+        </section>
+
+        <!-- TAB 1: BANKING DESK (Menu Options 1-5) -->
+        <section id="tab-desk" class="tab-panel active">
+            <div class="desk-grid">
+                <!-- Left Column: Operations 1-4 -->
+                <div class="card operation-card">
+                    <div class="card-header">
+                        <h2>Transaction Operations</h2>
+                        <span class="card-subtitle">Matches <code>Main.java</code> Options 1-4</span>
+                    </div>
+
+                    <div class="op-tabs" role="tablist" aria-label="Banking operations">
+                        <button type="button" class="op-tab active" data-op="create">1. Create</button>
+                        <button type="button" class="op-tab" data-op="deposit">2. Deposit</button>
+                        <button type="button" class="op-tab" data-op="withdraw">3. Withdraw</button>
+                        <button type="button" class="op-tab" data-op="transfer">4. Transfer</button>
+                    </div>
+
+                    <!-- Operation 1: Create Account -->
+                    <form id="formCreate" class="op-form active" data-op-panel="create" novalidate>
+                        <div class="op-concept-note">
+                            Calls <code>bank.createAccount(holderName, openingBalance)</code> &rarr; generates <code>ACC1001+</code> via <code>AtomicInteger</code> and stores in <code>ConcurrentHashMap</code>.
+                        </div>
+                        <div class="form-group">
+                            <label for="createHolderName">Account Holder Name</label>
+                            <input id="createHolderName" name="holderName" type="text" placeholder="e.g. Alice Sharma" autocomplete="off">
+                        </div>
+                        <div class="form-group">
+                            <label for="createOpeningBalance">Opening Balance (Rs.)</label>
+                            <input id="createOpeningBalance" name="openingBalance" type="text" inputmode="decimal" placeholder="e.g. 10000" autocomplete="off">
+                        </div>
+                        <button type="submit" class="btn btn-primary">Create Account</button>
+                    </form>
+
+                    <!-- Operation 2: Deposit Money -->
+                    <form id="formDeposit" class="op-form" data-op-panel="deposit" novalidate>
+                        <div class="op-concept-note">
+                            Calls <code>bank.deposit(accNo, amount)</code> &rarr; acquires per-account <code>ReentrantLock</code> and appends immutable <code>Transaction</code> (<code>DEPOSIT</code>).
+                        </div>
+                        <div class="form-group">
+                            <label for="depositQuickSelect">Select Existing Account (or type below)</label>
+                            <select id="depositQuickSelect" class="account-dropdown">
+                                <option value="">-- Choose an account --</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="depositAccNo">Account Number</label>
+                            <input id="depositAccNo" name="accountNumber" type="text" class="mono" placeholder="e.g. ACC1001" autocomplete="off">
+                        </div>
+                        <div class="form-group">
+                            <label for="depositAmount">Deposit Amount (Rs.)</label>
+                            <input id="depositAmount" name="amount" type="text" inputmode="decimal" placeholder="e.g. 2500" autocomplete="off">
+                        </div>
+                        <button type="submit" class="btn btn-success">Deposit Money</button>
+                    </form>
+
+                    <!-- Operation 3: Withdraw Money -->
+                    <form id="formWithdraw" class="op-form" data-op-panel="withdraw" novalidate>
+                        <div class="op-concept-note">
+                            Calls <code>bank.withdraw(accNo, amount)</code> &rarr; checks funds (throws <code>InsufficientFundsException</code> if short), acquires <code>ReentrantLock</code>, records <code>WITHDRAWAL</code>.
+                        </div>
+                        <div class="form-group">
+                            <label for="withdrawQuickSelect">Select Existing Account (or type below)</label>
+                            <select id="withdrawQuickSelect" class="account-dropdown">
+                                <option value="">-- Choose an account --</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="withdrawAccNo">Account Number</label>
+                            <input id="withdrawAccNo" name="accountNumber" type="text" class="mono" placeholder="e.g. ACC1001" autocomplete="off">
+                        </div>
+                        <div class="form-group">
+                            <label for="withdrawAmount">Withdrawal Amount (Rs.)</label>
+                            <input id="withdrawAmount" name="amount" type="text" inputmode="decimal" placeholder="e.g. 1500" autocomplete="off">
+                        </div>
+                        <button type="submit" class="btn btn-warning">Withdraw Money</button>
+                    </form>
+
+                    <!-- Operation 4: Transfer Money -->
+                    <form id="formTransfer" class="op-form" data-op-panel="transfer" novalidate>
+                        <div class="op-concept-note">
+                            Calls <code>bank.transfer(fromAccNo, toAccNo, amount)</code> &rarr; locks both accounts in ascending <code>compareTo()</code> order to prevent deadlocks.
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="transferFromSelect">Source Account</label>
+                                <select id="transferFromSelect" class="account-dropdown">
+                                    <option value="">-- Choose source --</option>
+                                </select>
+                                <input id="transferFromAccNo" name="fromAccountNumber" type="text" class="mono mt-xs" placeholder="e.g. ACC1001" autocomplete="off">
+                            </div>
+                            <div class="form-group">
+                                <label for="transferToSelect">Destination Account</label>
+                                <select id="transferToSelect" class="account-dropdown">
+                                    <option value="">-- Choose destination --</option>
+                                </select>
+                                <input id="transferToAccNo" name="toAccountNumber" type="text" class="mono mt-xs" placeholder="e.g. ACC1002" autocomplete="off">
+                            </div>
+                        </div>
+
+                        <div id="lockOrderPreview" class="lock-preview">
+                            Deadlock Prevention Lock Order: Enter both account numbers to preview <code>compareTo()</code> lock order.
+                        </div>
+
+                        <div class="form-group">
+                            <label for="transferAmount">Transfer Amount (Rs.)</label>
+                            <input id="transferAmount" name="amount" type="text" inputmode="decimal" placeholder="e.g. 2000" autocomplete="off">
+                        </div>
+                        <button type="submit" class="btn btn-primary">Transfer Money</button>
+                    </form>
+
+                    <!-- Feedback Receipt Box (Balance BEFORE / AFTER or Custom Exception details) -->
+                    <div id="operationFeedback" class="receipt-box hidden" aria-live="polite"></div>
+                </div>
+
+                <!-- Right Column: Option 5 - All Account Balances -->
+                <div class="card accounts-card">
+                    <div class="card-header">
+                        <div>
+                            <h2>5. All Account Balances</h2>
+                            <span class="card-subtitle">Sorted via <code>Bank.getAllAccounts()</code></span>
+                        </div>
+                        <div class="header-actions">
+                            <input id="accountSearch" type="search" class="search-input" placeholder="Filter by ACC or name...">
+                            <button type="button" id="btnRefreshAccounts" class="btn btn-secondary btn-sm">Refresh</button>
+                        </div>
+                    </div>
+
+                    <div class="table-wrap">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Account No.</th>
+                                    <th>Holder Name</th>
+                                    <th class="num-col">Balance (Rs.)</th>
+                                    <th class="num-col">Txns</th>
+                                    <th>Quick Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="accountsTableBody">
+                                <tr>
+                                    <td colspan="5" class="empty-cell">No accounts found in the bank. Create one using Option 1.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="table-footer">
+                        <span id="accountsFooterSummary" class="mono">Total Money: Rs. 0.00 | Total Accounts: 0</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 2: ACCOUNT STATEMENT (Option 6) -->
+        <section id="tab-statement" class="tab-panel">
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <h2>6. Account Statement Generator</h2>
+                        <span class="card-subtitle">Uses <code>Account.getHistory()</code> and <code>StatementGenerator.generate(account)</code></span>
+                    </div>
+                    <div class="statement-controls">
+                        <select id="statementQuickSelect" class="account-dropdown">
+                            <option value="">-- Select account --</option>
+                        </select>
+                        <input id="statementAccNo" type="text" class="mono" placeholder="ACC1001" autocomplete="off">
+                        <button type="button" id="btnLoadStatement" class="btn btn-primary">Print Statement</button>
+                    </div>
+                </div>
+
+                <div id="statementError" class="alert-banner alert-error hidden"></div>
+
+                <div id="statementEmpty" class="empty-state">
+                    Select an account or enter an account number (e.g. <code>ACC1001</code>) and click <strong>Print Statement</strong>.
+                </div>
+
+                <div id="statementContent" class="hidden">
+                    <div class="statement-meta-grid">
+                        <div class="meta-item">
+                            <span class="meta-label">Account Number</span>
+                            <span id="stmtAccNo" class="meta-value mono">-</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="meta-label">Holder Name</span>
+                            <span id="stmtHolder" class="meta-value">-</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="meta-label">Opening Balance</span>
+                            <span id="stmtOpening" class="meta-value mono">-</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="meta-label">Closing Balance</span>
+                            <span id="stmtClosing" class="meta-value mono">-</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="meta-label">Total Transactions</span>
+                            <span id="stmtCount" class="meta-value mono">-</span>
+                        </div>
+                    </div>
+
+                    <div class="table-wrap">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Date &amp; Time</th>
+                                    <th>Type</th>
+                                    <th>Description</th>
+                                    <th class="num-col">Amount (Rs.)</th>
+                                    <th class="num-col">Balance After (Rs.)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="statementTableBody"></tbody>
+                        </table>
+                    </div>
+
+                    <div class="raw-statement-section">
+                        <div class="raw-header">
+                            <h3>Exact <code>StatementGenerator.generate()</code> Console Output</h3>
+                            <div class="raw-actions">
+                                <button type="button" id="btnCopyStatement" class="btn btn-secondary btn-sm">Copy Text</button>
+                                <button type="button" id="btnDownloadStatement" class="btn btn-secondary btn-sm">Download .txt</button>
+                            </div>
+                        </div>
+                        <pre id="statementRawText" class="console-pre"></pre>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 3: MULTITHREADING DEMO (Option 7) -->
+        <section id="tab-concurrency" class="tab-panel">
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <h2>7. Multithreading Consistency Demo</h2>
+                        <span class="card-subtitle">Executes <code>new ConcurrencyDemo().run()</code> &mdash; 8-thread <code>ExecutorService</code> running 200 concurrent tasks</span>
+                    </div>
+                    <button type="button" id="btnRunConcurrency" class="btn btn-primary">Run 200 Concurrent Tasks</button>
+                </div>
+
+                <p class="demo-description">
+                    Creates an isolated <code>Bank</code> with 4 accounts (Alice Rs. 10,000, Bob Rs. 20,000, Charlie Rs. 15,000, David Rs. 5,000),
+                    submits 200 concurrent deposits, withdrawals, and transfers across 8 worker threads using <code>Executors.newFixedThreadPool(8)</code>,
+                    and verifies both bank-wide money conservation (<strong>Consistency Check 1</strong>) and per-account ledger accuracy (<strong>Consistency Check 2</strong>).
+                </p>
+
+                <div id="concurrencyEmpty" class="empty-state">
+                    Click <strong>Run 200 Concurrent Tasks</strong> to execute the live Java multithreading simulation.
+                </div>
+
+                <div id="concurrencyResults" class="hidden">
+                    <div class="verdict-grid">
+                        <div id="check1Banner" class="verdict-card">
+                            <div class="verdict-label">CONSISTENCY CHECK 1 (Total Bank Money)</div>
+                            <div id="check1Status" class="verdict-status">-</div>
+                        </div>
+                        <div id="check2Banner" class="verdict-card">
+                            <div class="verdict-label">CONSISTENCY CHECK 2 (Per-Account Histories)</div>
+                            <div id="check2Status" class="verdict-status">-</div>
+                        </div>
+                    </div>
+
+                    <div class="audit-grid">
+                        <div class="audit-item"><span>Starting Total</span><strong id="cdStartTotal" class="mono">-</strong></div>
+                        <div class="audit-item"><span>Total Deposits (AtomicLong)</span><strong id="cdDeposits" class="mono">-</strong></div>
+                        <div class="audit-item"><span>Total Withdrawals (AtomicLong)</span><strong id="cdWithdraws" class="mono">-</strong></div>
+                        <div class="audit-item"><span>Expected Total</span><strong id="cdExpected" class="mono">-</strong></div>
+                        <div class="audit-item"><span>Actual Total</span><strong id="cdActual" class="mono">-</strong></div>
+                        <div class="audit-item"><span>Tasks (OK / Failed)</span><strong id="cdTaskCounts" class="mono">-</strong></div>
+                    </div>
+
+                    <div class="sub-section">
+                        <h3>Account Balances: BEFORE vs AFTER + Check 2 Verification</h3>
+                        <div class="table-wrap">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Account No.</th>
+                                        <th>Holder</th>
+                                        <th class="num-col">Before (Rs.)</th>
+                                        <th class="num-col">After (Rs.)</th>
+                                        <th class="num-col">Net Change</th>
+                                        <th class="num-col">Txns</th>
+                                        <th>Check 2</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="concurrencyTableBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="sub-section">
+                        <div class="raw-header">
+                            <h3>Thread Pool Execution Log (200 Tasks)</h3>
+                            <div class="filter-pills" id="concurrencyLogFilters">
+                                <button type="button" class="pill-btn active" data-filter="ALL">All</button>
+                                <button type="button" class="pill-btn" data-filter="DEPOSIT">DEPOSIT</button>
+                                <button type="button" class="pill-btn" data-filter="WITHDRAW">WITHDRAW</button>
+                                <button type="button" class="pill-btn" data-filter="TRANSFER">TRANSFER</button>
+                                <button type="button" class="pill-btn" data-filter="FAILED">FAILED</button>
+                                <button type="button" class="pill-btn" data-filter="RAW">Raw Stdout</button>
+                            </div>
+                        </div>
+                        <pre id="concurrencyLogOutput" class="console-pre console-scroll"></pre>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 4: RACE CONDITION DEMO (Option 8) -->
+        <section id="tab-race" class="tab-panel">
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <h2>8. Race Condition Demo (Unsafe vs. Safe)</h2>
+                        <span class="card-subtitle">Executes <code>new RaceConditionDemo().run()</code> &mdash; demonstrates why <code>ReentrantLock</code> is mandatory</span>
+                    </div>
+                    <button type="button" id="btnRunRace" class="btn btn-primary">Run Race Condition Demo</button>
+                </div>
+
+                <p class="demo-description">
+                    Compares an unlocked <code>UnsafeAccount</code> (non-atomic read-modify-write) against the locked <code>Bank</code> / <code>Account</code> implementation under heavy contention:
+                    <strong>Scenario A</strong> runs 8 threads &times; 50,000 deposits (4,00,000 total), and <strong>Scenario B</strong> runs 8 threads &times; 20,000 transfers between two accounts.
+                </p>
+
+                <div id="raceEmpty" class="empty-state">
+                    Click <strong>Run Race Condition Demo</strong> to observe lost updates without locks vs. 100% accuracy with <code>ReentrantLock</code>.
+                </div>
+
+                <div id="raceResults" class="hidden">
+                    <div class="scenario-block">
+                        <h3>Scenario A: Lost Updates on One Account (8 Threads &times; 50,000 Deposits)</h3>
+                        <div class="compare-grid">
+                            <div class="compare-card compare-unsafe">
+                                <div class="compare-title">UNSAFE EXECUTION (No Locks)</div>
+                                <div class="compare-rows">
+                                    <div><span>Expected Balance</span><strong id="raUnsafeExp" class="mono">-</strong></div>
+                                    <div><span>Actual Balance</span><strong id="raUnsafeAct" class="mono">-</strong></div>
+                                    <div><span>Rupees Lost</span><strong id="raUnsafeLost" class="mono text-danger">-</strong></div>
+                                </div>
+                                <div id="raUnsafeBadge" class="result-badge">-</div>
+                            </div>
+                            <div class="compare-card compare-safe">
+                                <div class="compare-title">SAFE EXECUTION (With <code>ReentrantLock</code>)</div>
+                                <div class="compare-rows">
+                                    <div><span>Expected Balance</span><strong id="raSafeExp" class="mono">-</strong></div>
+                                    <div><span>Actual Balance</span><strong id="raSafeAct" class="mono">-</strong></div>
+                                    <div><span>Rupees Lost</span><strong class="mono text-success">Rs. 0</strong></div>
+                                </div>
+                                <div id="raSafeBadge" class="result-badge">-</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="scenario-block">
+                        <h3>Scenario B: Concurrent Transfers Between Two Accounts (8 Threads &times; 20,000 Transfers)</h3>
+                        <div class="compare-grid">
+                            <div class="compare-card compare-unsafe">
+                                <div class="compare-title">UNSAFE EXECUTION (No Locks)</div>
+                                <div class="compare-rows">
+                                    <div><span>Expected Total</span><strong id="rbUnsafeExp" class="mono">-</strong></div>
+                                    <div><span>Actual Total</span><strong id="rbUnsafeAct" class="mono">-</strong></div>
+                                    <div><span>Difference</span><strong id="rbUnsafeDiff" class="mono text-danger">-</strong></div>
+                                </div>
+                                <div id="rbUnsafeBadge" class="result-badge">-</div>
+                            </div>
+                            <div class="compare-card compare-safe">
+                                <div class="compare-title">SAFE EXECUTION (Ordered <code>ReentrantLock</code>)</div>
+                                <div class="compare-rows">
+                                    <div><span>Expected Total</span><strong id="rbSafeExp" class="mono">-</strong></div>
+                                    <div><span>Actual Total</span><strong id="rbSafeAct" class="mono">-</strong></div>
+                                    <div><span>Difference</span><strong class="mono text-success">Rs. 0</strong></div>
+                                </div>
+                                <div id="rbSafeBadge" class="result-badge">-</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="summary-callout">
+                        <strong>Key Concurrency Takeaway:</strong>
+                        <ol>
+                            <li>Unsafe version fails because threads read the same balance value simultaneously.</li>
+                            <li>Both threads calculate their update based on that stale value, writing back wrong results.</li>
+                            <li>Per-account <code>ReentrantLock</code> fixes this by ensuring only one thread modifies an account's state at a time.</li>
+                        </ol>
+                    </div>
+
+                    <div class="sub-section">
+                        <h3>Exact <code>RaceConditionDemo.run()</code> Console Output</h3>
+                        <pre id="raceRawOutput" class="console-pre console-scroll"></pre>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 5: JAVA CONCEPTS & VIVA GUIDE -->
+        <section id="tab-concepts" class="tab-panel">
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <h2>Java Concepts &amp; Code Architecture Map</h2>
+                        <span class="card-subtitle">Every feature in this UI executes the exact Java classes in <code>src/</code></span>
+                    </div>
+                </div>
+
+                <div class="concepts-grid">
+                    <div class="concept-card">
+                        <h3>1. ConcurrentHashMap &amp; AtomicInteger</h3>
+                        <div class="concept-file"><code>src/service/Bank.java</code></div>
+                        <p>Stores accounts in <code>ConcurrentHashMap&lt;String, Account&gt;</code> for thread-safe lookups and generates sequential IDs (<code>ACC1001</code>, <code>ACC1002</code>...) using <code>AtomicInteger</code>.</p>
+                    </div>
+                    <div class="concept-card">
+                        <h3>2. Per-Account ReentrantLock</h3>
+                        <div class="concept-file"><code>src/model/Account.java</code></div>
+                        <p>Every <code>Account</code> owns its own <code>ReentrantLock</code>. Deposit, withdrawal, transfer, balance read, and history snapshot always unlock inside a <code>finally</code> block.</p>
+                    </div>
+                    <div class="concept-card">
+                        <h3>3. Deadlock Avoidance (Ordered Locking)</h3>
+                        <div class="concept-file"><code>src/service/Bank.java &rarr; transfer()</code></div>
+                        <p>Locks both source and destination accounts in fixed ascending order (<code>fromAccNo.compareTo(toAccNo) &lt; 0</code>) so opposite transfers (A&rarr;B and B&rarr;A) can never deadlock.</p>
+                    </div>
+                    <div class="concept-card">
+                        <h3>4. Immutable Transaction &amp; Enum</h3>
+                        <div class="concept-file"><code>src/model/Transaction.java</code>, <code>TransactionType.java</code></div>
+                        <p><code>Transaction</code> has all <code>final</code> fields, auto-generated IDs via <code>AtomicInteger</code>, <code>LocalDateTime</code> timestamps, and <code>TransactionType</code> enum (<code>DEPOSIT</code>, <code>WITHDRAWAL</code>, <code>TRANSFER_IN</code>, <code>TRANSFER_OUT</code>).</p>
+                    </div>
+                    <div class="concept-card">
+                        <h3>5. Custom Checked Exceptions</h3>
+                        <div class="concept-file"><code>src/exception/*.java</code></div>
+                        <p>Domain errors throw <code>AccountNotFoundException</code>, <code>InsufficientFundsException</code>, and <code>InvalidAmountException</code> &mdash; caught in both <code>Main.java</code> and <code>WebServer.java</code>.</p>
+                    </div>
+                    <div class="concept-card">
+                        <h3>6. ExecutorService &amp; AtomicLong</h3>
+                        <div class="concept-file"><code>src/service/ConcurrencyDemo.java</code>, <code>RaceConditionDemo.java</code></div>
+                        <p>Uses <code>Executors.newFixedThreadPool(8)</code>, <code>ThreadLocalRandom</code>, <code>AtomicLong</code>, and <code>AtomicInteger</code> to stress-test 200 concurrent tasks and compare unsafe vs. locked accounts.</p>
+                    </div>
+                    <div class="concept-card">
+                        <h3>7. Statement Formatting Utility</h3>
+                        <div class="concept-file"><code>src/util/StatementGenerator.java</code></div>
+                        <p>Formats the bank header, opening/closing balance, and transaction rows using <code>DateTimeFormatter("dd-MM-yyyy HH:mm:ss")</code> and <code>StringBuilder</code>.</p>
+                    </div>
+                    <div class="concept-card">
+                        <h3>8. Built-in Java 17 HttpServer</h3>
+                        <div class="concept-file"><code>src/WebServer.java</code></div>
+                        <p>Plain JDK <code>com.sun.net.httpserver.HttpServer</code> (no Maven, no external libraries) serving this UI and routing requests directly to <code>Bank</code> using an 8-thread pool.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- LIVE JAVA CONSOLE MIRROR -->
+        <section class="card console-mirror-card">
+            <div class="card-header">
+                <div>
+                    <h2>Live Java Console Mirror</h2>
+                    <span class="card-subtitle">Mirrors the exact <code>Main.java</code> console flow for every web action</span>
+                </div>
+                <div class="header-actions">
+                    <button type="button" id="btnToggleMirror" class="btn btn-secondary btn-sm">Collapse</button>
+                    <button type="button" id="btnClearMirror" class="btn btn-secondary btn-sm">Clear Log</button>
+                </div>
+            </div>
+            <pre id="consoleMirrorOutput" class="console-pre console-mirror"></pre>
+        </section>
+    </main>
+
+    <script src="/app.js"></script>
+</body>
+</html>
