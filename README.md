@@ -81,3 +81,5 @@ CONSISTENCY CHECK 2: PASSED
 - The application stores data in-memory only; data is lost on exit.
 - Uses `double` for money (simpler for explanation, but `BigDecimal` is preferred for financial applications to avoid rounding errors).
 - Console-only interface.
+
+hii

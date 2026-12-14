@@ -1,7 +1,0 @@
-- [Banking Transaction Simulator Setup](banking-transaction-simulator-setup.md) — initial project setup
-- [Phase 1 Models and Exceptions](phase-1-models-and-exceptions.md) — created models and exceptions under src/
-- [Phase 2 Bank Service](phase-2-bank-service.md) — created service/Bank.java with deadlock prevention transfer logic
-- [Phase 3 Util and Main](phase-3-util-and-main.md) — created utility and main entry point with menu-driven UI
-- [Phase 4 Concurrency Demo](phase-4-concurrency-demo.md) — created service/ConcurrencyDemo.java and verified consistency
-- [Phase 4b Race Condition Demo](phase-4b-race-condition-demo.md) — created service/RaceConditionDemo.java to demonstrate thread safety
-- [Phase 5a Console Output Polish](phase-5a-console-output-polish.md) — polished output formatting without changing logic
